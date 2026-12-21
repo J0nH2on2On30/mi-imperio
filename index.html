@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi Imperio de quehaceres</title>
+<meta name="theme-color" content="#6e1418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="App para organizar los quehaceres de la casa como un juego de villano conquistador. Cada misión cumplida da monedas de oro que se canjean por botín elegido por uno mismo, con una conquista semanal. Rojo carmesí y oro con un castillo, pensada para el móvil; parecida a una app de hábitos gamificada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4ede2,#120e0f);--ink:light-dark(#1d1416,#f2e8d8);--sub:light-dark(#6e5a55,#b9a89a);--card:light-dark(#fffaf2,#1e1719);--line:light-dark(#e6d9c6,#33282a);--brand:#8f1d22;--brand2:light-dark(#8f1d22,#e0525a);--gold:#c9a227;--ok:light-dark(#2d7a4f,#6fcf97);--tint:light-dark(#f3dcd8,#3a1c1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Cinzel,Georgia,serif;font-weight:800;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+svg{display:block}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#6e1418;color:#f6ead2;padding:22px 0 26px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}header .wrap{position:relative}.castle{position:absolute;right:-10px;top:6px;width:min(46%,260px);height:auto;opacity:.95;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:26px;letter-spacing:.02em}.top{padding-right:min(40%,200px)}.bank,.goal{position:relative}
+.mode{font-size:13px;opacity:.9}
+.bank{display:flex;align-items:center;gap:14px;margin:18px 0 16px}
+.bank svg{width:54px;height:54px;flex:none}
+.bank .num{font-size:52px}
+.bank small{display:block;font-size:14px;opacity:.9;font-family:Nunito}
+.goal{background:rgba(0,0,0,.28);border-radius:18px;padding:12px 14px}
+.goal p{margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
+.bar{height:12px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .4s}
+.goal .msg{margin:8px 0 0;font-size:14px}
+</style>
+<header>
+  <div class="wrap">
+    <svg class="castle" viewBox="0 0 200 150" aria-hidden="true"><circle cx="150" cy="38" r="22" fill="#c9a227" opacity=".85"/><path fill="#4a0d10" d="M10 150V80h14v-12h10v12h12V50h-6V36h8v-8h6v8h8v14h-6v30h14V62h10v-8h8V40h6v14h8v8h10v18h14V44h-6V30h8v-8h6v8h8v14h-6v36h12V68h10v12h14v70z"/><path fill="#c9a227" d="M60 92h6v12h-6zM112 70h6v12h-6zM150 92h6v12h-6zM96 120c0-8 6-14 12-14s12 6 12 14v30H96z" opacity=".9"/></svg>
+    <div class="top"><h1>Mi Imperio</h1><span class="mode" id="mode">Cargando…</span></div>
+    <div class="bank">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ffb703" stroke="#c97a00" stroke-width="1.5"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c97a00" stroke-width="1.5"/><path d="M12 8.5v7" stroke="#c97a00" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><span class="num" id="coins">0</span><small>monedas de oro en tu tesoro</small></div>
+    </div>
+    <div class="goal">
+      <p><span>Conquista de la semana</span><span id="goalTxt">0 / 300</span></p>
+      <div class="bar"><i id="goalBar" style="width:0"></i></div>
+      <p class="msg" id="goalMsg"></p>
+    </div>
+  </div>
+</header>
+
+<style>
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--line);padding:5px;border-radius:16px;margin:18px 0 6px}
+.tabs button{min-height:44px;border-radius:12px;font-weight:800;color:var(--sub)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+main{padding-bottom:110px}
+h2{font-size:20px;margin:22px 0 10px}
+.note{color:var(--sub);font-size:14px;margin:4px 0 0}
+.list{display:grid;gap:10px}
+.task{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 10px 10px 12px}
+.ico{width:46px;height:46px;border-radius:14px;background:var(--tint);color:var(--brand2);display:grid;place-items:center;flex:none}
+.ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.info{flex:1;text-align:left;padding:4px 0}
+.info b{display:block;font-size:17px;line-height:1.25}
+.info span{font-size:13px;color:var(--sub)}
+.do{min-width:84px;min-height:46px;border-radius:14px;background:var(--brand);color:#f6ead2;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+.do svg{width:18px;height:18px}
+.task.done{opacity:.62}
+.task.done .info b{text-decoration:line-through}
+.task.done .do{background:light-dark(#e4f5ec,#1d3a2d);color:var(--ok)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:18px;color:var(--sub);text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rw{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.rw .ico{background:light-dark(#fff1cc,#3a2f12);color:light-dark(#a36a00,#ffc94d)}
+.rw b{font-size:16px;line-height:1.25;text-align:left}
+.rw .edit{text-align:left;padding:0}
+.mini{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--gold)}
+.buy{min-height:44px;border-radius:12px;background:var(--gold);color:#2a1c00;font-weight:800;display:flex;gap:6px;align-items:center;justify-content:center;margin-top:auto}
+.buy.no{background:var(--line);color:var(--sub)}
+.buy svg{width:18px;height:18px}
+.log{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid var(--line);font-size:15px}
+.log li:first-child{border-top:0}
+.log small{display:block;color:var(--sub);font-size:13px}
+.log .p{color:var(--ok);font-weight:800;white-space:nowrap}
+.log .m{color:var(--brand2);font-weight:800;white-space:nowrap}
+.set{display:flex;gap:10px;align-items:end;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.set label{flex:1 1 160px;font-weight:700;font-size:14px}
+input,select{display:block;width:100%;margin-top:6px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px}
+.btn{min-height:46px;border-radius:12px;background:var(--brand);color:#f6ead2;font-weight:800;padding:0 18px}
+.ghost{background:var(--line);color:var(--ink)}
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:20px;min-height:56px;padding:0 22px;border-radius:28px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5}
+</style>
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="tareas" aria-selected="true">Misiones</button>
+    <button role="tab" data-tab="premios" aria-selected="false">Botín</button>
+    <button role="tab" data-tab="hist" aria-selected="false">Crónica</button>
+  </div>
+  <div id="view"></div>
+</main>
+<button class="fab" id="fab">+ Nueva misión</button>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(20,10,6,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h3{font-size:22px;margin-bottom:14px}
+.sheet form{display:grid;gap:14px}
+.sheet label{font-weight:700;font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:6px}
+.icons label{display:grid;place-items:center;height:52px;border-radius:14px;border:1.5px solid var(--line);color:var(--sub)}
+.icons input{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0}
+.icons label:has(input:checked){border-color:var(--brand);color:var(--brand2);background:var(--tint)}
+.icons svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn{flex:1}
+.del{color:var(--brand2);font-weight:800;min-height:44px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 10px 10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.25s;z-index:10;max-width:calc(100% - 32px);font-weight:700}
+.toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast button{color:var(--gold);font-weight:800;min-height:40px;padding:0 8px}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.pop{animation:pop .35s}
+</style>
+<div class="ov" id="ov">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <h3 id="sTitle">Nueva misión</h3>
+    <form id="form">
+      <label>Nombre<input id="fName" required maxlength="60" placeholder="Ej.: Lavar los platos"></label>
+      <div class="two">
+        <label id="lCoins">Monedas que da<input id="fCoins" type="number" min="1" max="9999" inputmode="numeric" required></label>
+        <label id="lFreq">Se repite<select id="fFreq"><option value="d">Cada día</option><option value="w">Cada semana</option><option value="o">Una sola vez</option></select></label>
+      </div>
+      <div><label>Icono</label><div class="icons" id="fIcons"></div></div>
+      <div class="acts"><button type="button" class="btn ghost" id="fCancel">Cancelar</button><button class="btn" type="submit">Guardar</button></div>
+      <button type="button" class="del" id="fDel">Eliminar</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Deshacer</button></div>
+
+<script>
+{
+const I={
+platos:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+cama:'<path d="M3 19V7M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.6"/>',
+basura:'<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+escoba:'<path d="M15 3l-3.5 9M7 12h9l2 9H5zM9.5 16l-.5 5M13.5 16l.5 5"/>',
+ropa:'<path d="M8.5 3 3 7l3 3.5 2-1.2V21h8V9.3l2 1.2L21 7l-5.5-4c0 1.8-1.6 3-3.5 3S8.5 4.8 8.5 3z"/>',
+bano:'<path d="M12 3s6 7 6 11.5a6 6 0 0 1-12 0C6 10 12 3 12 3z"/>',
+planta:'<path d="M12 21v-9M12 12c0-4.5 3-7.5 7.5-7.5 0 4.5-3 7.5-7.5 7.5zM12 15c0-3.3-2.2-5.5-5.5-5.5 0 3.3 2.2 5.5 5.5 5.5z"/>',
+compras:'<path d="M3 4h2.5l2 11h10.5l2-8H6.3"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+juego:'<path d="M7 8h10a4.5 4.5 0 0 1 0 9c-2 0-3-1.8-5-1.8S9 17 7 17a4.5 4.5 0 0 1 0-9zM8 10.5v4M6 12.5h4"/><circle cx="16" cy="11.5" r=".9"/><circle cx="17.6" cy="13.6" r=".9"/>',
+bebida:'<path d="M5 4h10v16H5zM15 8h2.5A2.5 2.5 0 0 1 20 10.5v3a2.5 2.5 0 0 1-2.5 2.5H15M8 8v8M12 8v8"/>',
+peli:'<path d="M4 5h16v14H4zM4 9h16M8 5l-1 4M13 5l-1 4M18 5l-1 4"/>',
+pizza:'<path d="M12 3 3.5 20h17zM5.5 16.5c4 2 9 2 13 0"/><circle cx="11" cy="12" r="1.2"/><circle cx="14" cy="15" r="1"/>',
+siesta:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+billar:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3.4"/><path d="M11.2 8.6h1.4M11 10.6h2"/>',
+regalo:'<path d="M4 9h16v4H4zM6 13v8h12v-8M12 9v12M12 9c-2.5 0-4.5-1-4.5-2.8S10.5 4 12 9c1.5-5 4.5-4.6 4.5-2.8S14.5 9 12 9z"/>'
+};
+const TI=['platos','cama','basura','escoba','ropa','bano','planta','compras'],RI=['billar','juego','bebida','peli','pizza','siesta','regalo'];
+const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(I[k]||I.regalo)+'</svg>';
+const COIN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb703" stroke="#c97a00" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c97a00" stroke-width="1.6"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>key(new Date());
+const week=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return key(d)};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const WDEF={coins:0,goal:300,week:{k:'',n:0},log:[]};
+const SEED={tasks:{
+t1:{id:'t1',name:'Lavar los platos',coins:20,freq:'d',icon:'platos',done:''},
+t2:{id:'t2',name:'Tender la cama',coins:10,freq:'d',icon:'cama',done:''},
+t3:{id:'t3',name:'Sacar la basura',coins:15,freq:'d',icon:'basura',done:''},
+t4:{id:'t4',name:'Barrer y trapear',coins:40,freq:'w',icon:'escoba',done:''},
+t5:{id:'t5',name:'Lavar la ropa',coins:50,freq:'w',icon:'ropa',done:''},
+t6:{id:'t6',name:'Limpiar el baño',coins:60,freq:'w',icon:'bano',done:''},
+t7:{id:'t7',name:'Regar las plantas',coins:10,freq:'w',icon:'planta',done:''},
+t8:{id:'t8',name:'Hacer las compras',coins:40,freq:'w',icon:'compras',done:''}},
+rewards:{
+r1:{id:'r1',name:'1 h de juego sin culpa',cost:120,icon:'juego'},
+r2:{id:'r2',name:'Cerveza del viernes',cost:150,icon:'bebida'},
+r3:{id:'r3',name:'Noche de peli',cost:200,icon:'peli'},
+r4:{id:'r4',name:'Pedir pizza',cost:300,icon:'pizza'},
+r5:{id:'r5',name:'1 h de billar con los Hipotenusa',cost:250,icon:'billar'}},
+wallet:clone(WDEF)};
+const LS='quehaceres-v1';
+let S={tasks:{},rewards:{},wallet:clone(WDEF)},db=null,mode='wait',tab='tareas',last=null,ready={t:0,r:0,w:0};
+const pend={},Q={};
+
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.tasks)return j}catch(e){}return null}
+function write(path,data){
+  if(mode!=='db'){saveLocal();return}
+  pend[path]=(pend[path]||0)+1;
+  Q[path]=(Q[path]||Promise.resolve()).then(()=>data?db.doc(path).set(data):db.doc(path).delete())
+   .catch(()=>toast('No se pudo guardar. Revisa tu conexión.'))
+   .finally(()=>{pend[path]--});
+}
+const strip=o=>{const c={...o};delete c.id;return c};
+const putTask=t=>{S.tasks[t.id]=t;write('tasks/'+t.id,strip(t))};
+const delTask=id=>{delete S.tasks[id];write('tasks/'+id,null)};
+const putRw=r=>{S.rewards[r.id]=r;write('rewards/'+r.id,strip(r))};
+const delRw=id=>{delete S.rewards[id];write('rewards/'+id,null)};
+const putW=()=>write('meta/wallet',S.wallet);
+function wk(){const w=S.wallet;if(!w.week||w.week.k!==week())w.week={k:week(),n:0}}
+function log(x,d){S.wallet.log=[{t:Date.now(),x,d},...(S.wallet.log||[])].slice(0,60)}
+const isDone=t=>t.freq==='d'?t.done===today():t.freq==='w'?t.done===week():!!t.done;
+
+function complete(id){
+  const t=S.tasks[id];if(!t)return;
+  const prev={task:clone(t),wallet:clone(S.wallet)};
+  wk();const w=S.wallet;
+  if(isDone(t)){
+    t.done='';w.coins=Math.max(0,w.coins-t.coins);w.week.n=Math.max(0,w.week.n-t.coins);log('Desmarcada: '+t.name,-t.coins);
+    toast('Misión desmarcada');
+  }else{
+    t.done=t.freq==='d'?today():t.freq==='w'?week():today();
+    w.coins+=t.coins;w.week.n+=t.coins;log(t.name,t.coins);
+    toast('+'+t.coins+' monedas');bump();
+  }
+  last=prev;putTask(t);putW();render();
+}
+function redeem(id){
+  const r=S.rewards[id];if(!r)return;const w=S.wallet;
+  if(w.coins<r.cost){toast('Te faltan '+(r.cost-w.coins)+' monedas',false);return}
+  last={wallet:clone(w)};w.coins-=r.cost;log('Botín: '+r.name,-r.cost);
+  putW();render();toast('Botín reclamado: '+r.name);
+}
+function undo(){
+  if(!last)return;
+  if(last.task)putTask(last.task);
+  S.wallet=last.wallet;putW();last=null;render();hideToast();
+}
+function bump(){const c=$('coins');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
+
+let tt;
+function toast(m,canUndo=true){$('tMsg').textContent=m;$('tUndo').style.display=canUndo&&last?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,4000)}
+function hideToast(){$('toast').classList.remove('on')}
+
+function header(){
+  wk();const w=S.wallet,g=Math.max(1,+w.goal||300),n=w.week.n;
+  $('coins').textContent=w.coins.toLocaleString('es');
+  $('goalTxt').textContent=n+' / '+g;
+  $('goalBar').style.width=Math.min(100,n/g*100)+'%';
+  $('goalMsg').textContent=n>=g?'¡Semana conquistada! El imperio te debe un premio.':'Faltan '+(g-n)+' monedas para conquistar la semana.';
+  $('mode').textContent=mode==='db'?'Guardado en la nube':mode==='local'?'Guardado en este dispositivo':'Cargando…';
+}
+function taskRow(t){
+  const d=isDone(t),f={d:'Diaria',w:'Semanal',o:'Una vez'}[t.freq]||'';
+  return `<div class="task${d?' done':''}"><span class="ico">${svg(t.icon)}</span>
+  <button class="info" data-edit="${esc(t.id)}" aria-label="Editar misión ${esc(t.name)}"><b>${esc(t.name)}</b><span>${f} · ${+t.coins} monedas</span></button>
+  <button class="do" data-do="${esc(t.id)}" aria-label="${d?'Desmarcar':'Marcar hecha'}: ${esc(t.name)}">${d?CHECK+'Hecha':COIN+'+'+(+t.coins)}</button></div>`;
+}
+function vTareas(){
+  const all=Object.values(S.tasks);
+  if(!all.length)return '<div class="empty" style="margin-top:18px">Aún no hay misiones. Toca “+ Nueva misión” para añadir la primera.</div>';
+  const by=f=>all.filter(t=>t.freq===f).sort((a,b)=>isDone(a)-isDone(b)||a.name.localeCompare(b.name));
+  const sec=(h,f,sub)=>{const l=by(f);if(!l.length)return '';const k=l.filter(isDone).length;return `<h2>${h} <span class="note">${k} de ${l.length}</span></h2><p class="note" style="margin:-4px 0 10px">${sub}</p><div class="list">${l.map(taskRow).join('')}</div>`};
+  return sec('Misiones de hoy','d','Se renuevan cada día.')+sec('Misiones de la semana','w','Se renuevan cada lunes.')+sec('Misiones únicas','o','Se cumplen una sola vez.');
+}
+function vPremios(){
+  const l=Object.values(S.rewards).sort((a,b)=>a.cost-b.cost),c=S.wallet.coins;
+  if(!l.length)return '<div class="empty" style="margin-top:18px">Define tu botín: algo que te guste y que solo reclames cuando cumplas.</div>';
+  return `<h2>Tu botín</h2><p class="note" style="margin:-4px 0 12px">El premio lo pones tú. Toca el nombre para editarlo.</p><div class="grid">${l.map(r=>{const ok=c>=r.cost;return `<div class="rw"><span class="ico">${svg(r.icon)}</span>
+  <button class="edit" data-redit="${esc(r.id)}"><b>${esc(r.name)}</b></button>
+  <div class="mini"><i style="width:${Math.min(100,c/r.cost*100)}%"></i></div>
+  <button class="buy${ok?'':' no'}" data-buy="${esc(r.id)}">${COIN}${ok?'Reclamar '+(+r.cost):(+r.cost)}</button></div>`}).join('')}</div>`;
+}
+function vHist(){
+  const l=S.wallet.log||[],f=t=>new Date(t).toLocaleString('es',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  return `<h2>Conquista semanal</h2><form class="set" id="goalForm"><label>Monedas para cumplir la semana<input id="goalIn" type="number" min="10" max="99999" inputmode="numeric" value="${+S.wallet.goal||300}"></label><button class="btn">Guardar</button></form>
+  <h2>Movimientos</h2>${l.length?`<ul class="log">${l.map(e=>`<li><span>${esc(e.x)}<small>${esc(f(e.t))}</small></span><span class="${e.d>=0?'p':'m'}">${e.d>=0?'+':''}${+e.d}</span></li>`).join('')}</ul>`:'<div class="empty">Todavía no hay movimientos.</div>'}`;
+}
+function render(){
+  header();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  const fab=$('fab');fab.style.display=tab==='hist'?'none':'';fab.textContent=tab==='premios'?'+ Nuevo botín':'+ Nueva misión';
+  if(mode==='wait'){$('view').innerHTML='<div class="empty" style="margin-top:18px">Abriendo las puertas del castillo…</div>';return}
+  $('view').innerHTML=tab==='tareas'?vTareas():tab==='premios'?vPremios():vHist();
+}
+
+let editing=null;
+function openSheet(kind,id){
+  const isT=kind==='t',o=id?(isT?S.tasks[id]:S.rewards[id]):null;editing={kind,id};
+  $('sTitle').textContent=isT?(o?'Editar misión':'Nueva misión'):(o?'Editar botín':'Nuevo botín');
+  $('fName').value=o?o.name:'';$('fName').placeholder=isT?'Ej.: Lavar los platos':'Ej.: Cerveza del viernes';
+  $('lCoins').firstChild.textContent=isT?'Monedas que da':'Cuesta (monedas)';
+  $('fCoins').value=o?(isT?o.coins:o.cost):(isT?20:150);
+  $('lFreq').style.display=isT?'':'none';$('fFreq').value=o&&isT?o.freq:'d';
+  const ic=isT?TI:RI,cur=o?o.icon:ic[0];
+  $('fIcons').innerHTML=ic.map(k=>`<label aria-label="${k}"><input type="radio" name="fIco" value="${k}"${k===cur?' checked':''}>${svg(k)}</label>`).join('');
+  $('fDel').style.display=o?'':'none';
+  $('ov').classList.add('on');setTimeout(()=>$('fName').focus(),50);
+}
+function closeSheet(){$('ov').classList.remove('on');editing=null}
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();if(!editing)return;
+  const name=$('fName').value.trim(),n=Math.max(1,Math.round(+$('fCoins').value||0)),icon=(document.querySelector('input[name=fIco]:checked')||{}).value;
+  if(!name)return;
+  if(editing.kind==='t'){const o=S.tasks[editing.id]||{id:uid('t'),done:''};putTask({...o,name,coins:n,freq:$('fFreq').value,icon})}
+  else{const o=S.rewards[editing.id]||{id:uid('r')};putRw({...o,name,cost:n,icon})}
+  closeSheet();render();e.target.reset();
+});
+$('fDel').addEventListener('click',()=>{if(!editing)return;editing.kind==='t'?delTask(editing.id):delRw(editing.id);closeSheet();render();toast('Eliminado',false)});
+$('fCancel').addEventListener('click',closeSheet);
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('tUndo').addEventListener('click',undo);
+$('fab').addEventListener('click',()=>openSheet(tab==='premios'?'r':'t'));
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
+$('view').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.do)complete(b.dataset.do);
+  else if(b.dataset.edit)openSheet('t',b.dataset.edit);
+  else if(b.dataset.buy)redeem(b.dataset.buy);
+  else if(b.dataset.redit)openSheet('r',b.dataset.redit);
+});
+$('view').addEventListener('submit',e=>{
+  if(e.target.id!=='goalForm')return;e.preventDefault();
+  S.wallet.goal=Math.max(10,Math.round(+$('goalIn').value||300));putW();render();toast('Meta guardada',false);
+});
+
+function goLocal(){
+  if(mode!=='wait')return;mode='local';
+  S=loadLocal()||clone(SEED);S.wallet={...clone(WDEF),...S.wallet};render();
+}
+function goDb(d){
+  if(mode!=='wait')return;db=d;mode='db';
+  const fin=()=>{if(ready.t&&ready.r&&ready.w)render()};
+  db.collection('tasks').onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S.tasks=o;ready.t=1;fin()},()=>toast('No se pudieron cargar las tareas',false));
+  db.collection('rewards').onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S.rewards=o;ready.r=1;fin()},()=>{});
+  db.doc('meta/wallet').onSnapshot(s=>{if(pend['meta/wallet']>0&&ready.w)return;S.wallet={...clone(WDEF),...(s.exists?s.data():{})};S.wallet=clone(S.wallet);ready.w=1;fin()},()=>{});
+}
+render();
+if(window.claude?.use){
+  const timer=setTimeout(goLocal,10000);
+  window.claude.use('db').then(d=>{clearTimeout(timer);d?goDb(d):goLocal()}).catch(()=>{clearTimeout(timer);goLocal()});
+}else goLocal();
+setInterval(()=>{if(mode!=='wait'&&!$('ov').classList.contains('on'))render()},60000);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
